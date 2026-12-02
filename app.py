@@ -3,6 +3,9 @@ from pathlib import Path
 
 from decouple import config
 from starlette.routing import Mount, Route
+from starlette.middleware import Middleware
+from starlette.responses import RedirectResponse
+from urllib.parse import parse_qs
 from explore_api import perspectives
 from starlette.staticfiles import StaticFiles
 from theflow.settings import settings as flowsettings
@@ -21,8 +24,24 @@ from ktem.main import App  # noqa
 app = App()
 demo = app.make()
 explore_dir = Path(__file__).resolve().parent / "frontend" / "explore"
+
+
+class ExploreHomepage:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if (scope["type"] == "http" and scope["path"] == "/"
+                and scope["method"] in {"GET", "HEAD"}
+                and parse_qs(scope["query_string"]).get(b"chat") != [b"1"]):
+            await RedirectResponse("./explore/?v=card-orbit-2", status_code=302,
+                                   headers={"Cache-Control": "no-cache"})(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
+
+
 demo.queue().launch(
-    app_kwargs={"routes": [Route("/explore/api/perspectives", perspectives, methods=["POST"]), Mount("/explore", app=StaticFiles(directory=explore_dir, html=True))]}
+    app_kwargs={"middleware": [Middleware(ExploreHomepage)], "routes": [Route("/explore/api/perspectives", perspectives, methods=["POST"]), Mount("/explore", app=StaticFiles(directory=explore_dir, html=True))]}
     if explore_dir.is_dir() else {},
     favicon_path=app._favicon,
     inbrowser=config("KH_OPEN_BROWSER", default=True, cast=bool),
