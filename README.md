@@ -1,3 +1,7 @@
+## 此分支：Herdthink 平行视角
+
+输入议题，看不同来源如何回答；再给出具体条件，检查原有材料是否真的谈到它。覆盖不足才补搜，并把新增原话和已有依据分开展示。[启动、演示与验收](docs/Herdthink-交付说明.md) · [产品需求](docs/Herdthink-产品需求.md) · [技术设计](docs/Herdthink-技术设计.md)。以下是上游 kotaemon 项目的介绍。
+
 <div align="center">
 
 # kotaemon

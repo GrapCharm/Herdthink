@@ -34,7 +34,7 @@ class ExploreHomepage:
         if (scope["type"] == "http" and scope["path"] == "/"
                 and scope["method"] in {"GET", "HEAD"}
                 and parse_qs(scope["query_string"]).get(b"chat") != [b"1"]):
-            await RedirectResponse("./explore/?v=card-orbit-2", status_code=302,
+            await RedirectResponse("./explore/?v=evidence-2", status_code=302,
                                    headers={"Cache-Control": "no-cache"})(scope, receive, send)
             return
         await self.app(scope, receive, send)

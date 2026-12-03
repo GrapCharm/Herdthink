@@ -63,9 +63,15 @@ export function atlas(canvas, layer, select) {
   return {
     reset(demo=false){nodes=[];layer.replaceChildren();preview=demo;zoom=1;target=null;bloom=false;score=0;},
     loading(on){loading=on;},
+    update(i,view){
+      const n=nodes[i];n.view=view;n.score=Number.isFinite(view.stanceScore)?view.stanceScore:null;
+      if(n.score!==null)n.lon=n.score*2.45+.45*Math.sin(i*2.4);
+      n.el.style.setProperty("--tint",n.score===null||Math.abs(n.score)<.3?"#81b9ff":n.score<0?"#ff987f":"#50dfbf");
+      n.el.firstChild.textContent=view.label;n.el.querySelector("strong").textContent=view.preview;
+    },
     add(view){const i=nodes.length,el=document.createElement("button"),s=Number.isFinite(view.stanceScore)?Math.max(-1,Math.min(1,view.stanceScore)):null;
       el.className="orbit-card";el.style.setProperty("--tint",s===null||Math.abs(s)<.3?"#81b9ff":s<0?"#ff987f":"#50dfbf");
-      for(const [tag,value] of [["small",view.label],["strong",view.preview],["span",view.source.author||"知乎来源"]]){const child=document.createElement(tag);child.textContent=value;el.append(child);}
+      for(const [tag,value] of [["small",view.label],["strong",view.preview],["span",view.source.author||(view.source.retriever==="web"?"公开网页":"知乎来源")]]){const child=document.createElement(tag);child.textContent=value;el.append(child);}
       if(Number.isFinite(view.source.upvotes)){const votes=document.createElement("em");votes.textContent=" · "+view.source.upvotes+" 赞同";el.lastChild.append(votes);}
       el.disabled=preview;el.onclick=()=>{if(!suppress)select(i);};layer.append(el);
       nodes.push({el,view,score:s,born:performance.now(),lon:s===null?i*2.4:s*2.45+.45*Math.sin(i*2.4),lat:i===0?.15:Math.asin((i*.618%1)*1.8-.9)});
