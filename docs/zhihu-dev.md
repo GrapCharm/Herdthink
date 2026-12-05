@@ -45,9 +45,23 @@ ssh -NT -o ExitOnForwardFailure=yes -L 127.0.0.1:17860:127.0.0.1:7860 your-ssh-h
 
 保持 SSH 终端开启，在本机打开 <http://127.0.0.1:17860/>。如果原有 SSH 配置使用 `RemoteForward` 或 `ssh -R`，从本机访问服务器上的服务时应使用上面的本地转发。
 
+## 我的信息世界
+
+从平行视角的导航进入「我的信息世界」。提出议题、打开观点、查看原文和继续追问会留下探索足迹。保存证据或明确认同由用户主动确认。地图、历史对照和周、月、年回顾根据当前浏览器的记录生成。勾选「暂停自动记录」后，搜索和阅读等行为暂停写入。
+
+访客导入个人公开知乎数据时，需要申请带「公开内容」权限的知乎 OAuth 应用。申请通过后，在服务实际使用的密钥文件中增加以下三项。使用项目外层的 `start.sh` 时，该文件默认为与启动脚本同目录的 `.zhihu.env`。申请信息见[知乎 OAuth 应用集成](https://developer.zhihu.com/docs?key=zhihu_oauth_integrated)。
+
+```dotenv
+ZHIHU_APP_ID=
+ZHIHU_APP_KEY=
+ZHIHU_REDIRECT_URI=https://your-domain.example/explore/api/zhihu/callback
+```
+
+回调必须与知乎登记的 URL 完全相同，并与用户访问应用的地址同源。授权后，用户可以预览公开收藏、公开收藏夹、关注和创作，并勾选需要导入的条目。
+
 ## 开发入口
 
-- 服务启动后，打开 `/explore/` 进入平行视角原型。前端位于 `frontend/explore/`，由用户输入议题，通过知乎搜索和直答生成可旋转的视角球体。每个视角包含来源摘要，并支持改变条件进行 AI 推演。
+- 服务启动后，打开 `/explore/` 进入平行视角原型。前端位于 `frontend/explore/`，用户输入议题后，页面从知乎搜索取得来源，由探索接口调用已配置的 DeepSeek 模型整理视角，并显示可旋转的球体。每个视角包含来源摘要，并支持改变条件进行 AI 推演。
 - [问答实现](../libs/ktem/ktem/reasoning/zhihu.py)调用知乎搜索和直答，并将来源送到 Kotaemon 证据栏。
 - [应用配置](../flowsettings.py)注册并默认选中知乎问答流程。
 - 环境和本地数据分别保存在 `.venv/`、`.cache/` 和 `ktem_app_data/`。

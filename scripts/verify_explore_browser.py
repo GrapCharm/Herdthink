@@ -2,7 +2,7 @@
 
 import argparse
 import time
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 def verify(page, url, web=False, screenshot=None):
@@ -70,11 +70,12 @@ def verify(page, url, web=False, screenshot=None):
             )
             assert page.locator("#out").inner_text().startswith("AI 模拟")
         page.locator("#save").click()
+        expect(page.locator("#save")).to_have_text("已保存到我的信息世界")
         page.locator("#back").click()
     page.reload()
     page.locator("#memory").click()
     boxes = page.locator("#memories input")
-    assert boxes.count() == 2
+    expect(boxes).to_have_count(2)
     for box in boxes.all():
         box.check()
     page.locator("#compare").click()

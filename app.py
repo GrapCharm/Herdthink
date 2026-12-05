@@ -7,6 +7,7 @@ from starlette.middleware import Middleware
 from starlette.responses import RedirectResponse
 from urllib.parse import parse_qs
 from explore_api import perspectives
+from world_zhihu import routes as world_zhihu_routes
 from starlette.staticfiles import StaticFiles
 from theflow.settings import settings as flowsettings
 
@@ -40,9 +41,17 @@ class ExploreHomepage:
         await self.app(scope, receive, send)
 
 
+explore_options = {
+    "middleware": [Middleware(ExploreHomepage)],
+    "routes": [
+        *world_zhihu_routes,
+        Route("/explore/api/perspectives", perspectives, methods=["POST"]),
+        Mount("/explore", app=StaticFiles(directory=explore_dir, html=True)),
+    ],
+} if explore_dir.is_dir() else {}
+
 demo.queue().launch(
-    app_kwargs={"middleware": [Middleware(ExploreHomepage)], "routes": [Route("/explore/api/perspectives", perspectives, methods=["POST"]), Mount("/explore", app=StaticFiles(directory=explore_dir, html=True))]}
-    if explore_dir.is_dir() else {},
+    app_kwargs=explore_options,
     favicon_path=app._favicon,
     inbrowser=config("KH_OPEN_BROWSER", default=True, cast=bool),
     allowed_paths=[

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的信息世界 · Herdthink</title>
+  <link rel="stylesheet" href="./world.css?v=s3-1">
+</head>
+<body>
+  <main>
+    <nav class="world-nav" aria-label="世界导航">
+      <a href="./" class="back-pill">← 返回平行视角</a>
+      <a href="#continent-map">知识大陆</a>
+      <a href="#report-title">世界回顾</a>
+      <a href="#history-title">探索足迹</a>
+    </nav>
+
+    <div class="world-hero">
+      <p class="world-badge">Herdthink · 个人认知演化档案</p>
+      <h1>我的信息世界</h1>
+      <p class="world-lead">看见自己长期身处的信息环境、发现尚未接触的盲区，并记录每一次去滤镜盲测与观点更新。</p>
+      <div class="hero-toolbar">
+        <button id="load-demo-world" class="primary-action" type="button">✦ 载入示例信息世界（免登录 1 秒预览）</button>
+        <button id="clear-demo-world" type="button" hidden>清除示例数据</button>
+        <label class="pause-toggle"><input type="checkbox" id="pause"> 暂停自动记录</label>
+      </div>
+    </div>
+
+    <details id="zhihu-import-box" class="oauth-card" open>
+      <summary>✦ 连接知乎账号 · 从你的公开收藏一键生成知识大陆</summary>
+      <p id="zhihu-status" role="status"></p>
+      <a id="zhihu-connect" class="connect-btn" hidden href="./api/zhihu/start">授权连接知乎账号 ↗</a>
+      <fieldset id="zhihu-controls" hidden>
+        <legend>授权数据预览</legend>
+        <div class="oauth-bar">
+          <select id="zhihu-category" aria-label="导入类别">
+            <option value="collection">近期公开收藏</option>
+            <option value="folder">公开收藏夹</option>
+            <option value="following">关注的创作者</option>
+            <option value="creation">本人公开创作</option>
+          </select>
+          <button id="zhihu-load" type="button">读取列表</button>
+          <button id="zhihu-disconnect" type="button">断开连接</button>
+        </div>
+        <div id="zhihu-preview"></div>
+        <div class="oauth-bar">
+          <button id="zhihu-back" type="button" hidden>返回收藏夹</button>
+          <button id="zhihu-more" type="button" hidden>下一页</button>
+          <button id="zhihu-import" type="button">导入选中项</button>
+        </div>
+      </fieldset>
+    </details>
+
+    <section aria-label="地图与历史对照">
+      <h2>知识大陆</h2>
+      <p id="map-state"></p>
+      <svg id="continent-map" aria-label="可拖动的知识区域地图"></svg>
+      <div class="map-tools">
+        <button id="zoom-in" type="button">放大</button>
+        <button id="zoom-out" type="button">缩小</button>
+        <label>对照起点 <select id="baseline"></select></label>
+        <label>地图时间点 <select id="cutoff"></select></label>
+      </div>
+      <div id="difference" aria-live="polite"></div>
+      <section id="region" aria-live="polite"></section>
+    </section>
+
+    <section>
+      <h2 id="report-title">世界回顾</h2>
+      <div class="report-tools">
+        <select id="period" aria-label="报告周期">
+          <option value="week">本周</option>
+          <option value="month">本月</option>
+          <option value="year">本年</option>
+        </select>
+        <label>回顾日期 <input type="date" id="report-date"></label>
+      </div>
+      <div id="report"></div>
+    </section>
+
+    <section>
+      <h2>未知区域与知乎公共议题</h2>
+      <p class="section-sub">从已有来源延伸出的待探索问题，或一键加载知乎高争议公共议题进入 3D 平行视角。</p>
+      <div id="frontier"></div>
+      <button id="load-trending" type="button">✦ 从知乎热榜发现公共议题</button>
+      <div id="trending" aria-live="polite"></div>
+    </section>
+
+    <details>
+      <summary>跨语言材料对照</summary>
+      <p class="section-sub">选择两至六段材料，发送所选议题和引文给模型，用中文比较论据并保留原文。</p>
+      <div id="language-sources"></div>
+      <button id="compare-sources" type="button" disabled>比较所选来源</button>
+      <div id="language-findings" aria-live="polite"></div>
+    </details>
+
+    <h2 id="history-title">我的探索足迹</h2>
+    <label class="topic-select">议题 <select id="topic"></select></label>
+    <section id="events" aria-live="polite"></section>
+
+    <form id="reflection" hidden>
+      <label>我现在怎样看这个问题？（记录你的认知版本更新）
+        <textarea id="judgment" required maxlength="1500" placeholder="例如：综合经济成本与导师资源约束后，我把观点更新为…"></textarea>
+      </label>
+      <button type="submit">确认并记录判断</button>
+    </form>
+  </main>
+  <script type="module" src="./world.js?v=s3-1"></script>
+</body>
+</html>
