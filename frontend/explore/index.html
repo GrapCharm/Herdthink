@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050a14">
+  <meta name="description" content="Herdthink 平行视角 · 基于 Multi-Agent 与个人知识图谱的知乎信息茧房探索系统">
+  <title>平行视角 · Herdthink</title>
+  <link rel="icon" type="image/png" href="./logo.png?v=brand-1">
+  <link rel="stylesheet" href="./cocoon.css?v=v2-5">
+</head>
+<body>
+  <header>
+    <a href="./" class="brand"><img class="brand-logo" src="./logo.png?v=brand-1" alt="Herdthink 人云亦云" width="30" height="30">Herdthink<span>平行视角</span></a>
+    <nav aria-label="主导航">
+      <a href="./world.html" id="worldNav" class="world-pill">
+        <span class="pill-dot" aria-hidden="true"></span>
+        <span>我的信息世界</span>
+        <strong id="navPersona">载入画像…</strong>
+      </a>
+      <button id="motionToggle" class="icon-btn" type="button" title="暂停或恢复星球旋转">暂停动效</button>
+      <button id="restart" class="nav-btn" type="button" hidden>重新提问 ↗</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="space">
+      <canvas id="cosmosCanvas" aria-hidden="true"></canvas>
+      <div id="labels"></div>
+    </div>
+
+    <!-- Landing State -->
+    <section id="intro">
+      <div class="persona-chip" id="heroPersonaChip">
+        <span aria-hidden="true">✦</span>
+        <span id="heroPersonaText">当前信息世界画像：读取中…</span>
+        <a href="./world.html">去图谱改喜好 ↗</a>
+      </div>
+      <h1>同一个问题，<br>在不同人的信息茧房里<span>看到的世界完全不同。</span></h1>
+      <form id="ask">
+        <input id="topic" aria-label="你想探索的问题" maxlength="240" placeholder="输入一个你关心的问题，穿越不同视角的信息茧房…" required>
+        <button type="submit">生成平行视角 <b>↗</b></button>
+      </form>
+      <div class="recs-block">
+        <div class="recs-head">
+          <span id="recsCaption">基于你的「我的信息世界」知识图谱为你推荐</span>
+          <a href="./world.html" class="recs-link">修改喜好刷新推荐 ↗</a>
+        </div>
+        <div id="recs" class="recs-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Left Rail: Active Exploration Heading + Vertical World Switcher Sidebar -->
+    <div id="leftRail" class="left-rail" hidden>
+      <section id="heading" hidden>
+        <small>正在穿越平行信息茧房</small>
+        <h2></h2>
+        <p id="cocoonSummary" class="cocoon-summary" hidden></p>
+      </section>
+
+      <section id="worldCabin" class="world-cabin" hidden aria-label="平行视角切换">
+        <div class="cabin-head">
+          <span class="cabin-title">平行视角切换</span>
+          <span id="cabinFilter" class="cabin-filter"></span>
+        </div>
+        <div id="worldTabs" class="world-tabs" role="tablist" aria-label="平行视角列表"></div>
+        <button id="endorseWorld" class="endorse-btn full" type="button">
+          <span aria-hidden="true">✓</span> 认同这个世界 · 写入我的信息世界
+        </button>
+      </section>
+    </div>
+
+    <!-- Bottom Centered Stance Confidence Distribution & Interactive Slider Dock -->
+    <section id="stanceDock" class="stance-dock" hidden aria-label="观点置信度分布与聚焦滑块">
+      <div class="stance-head">
+        <div class="stance-meta">
+          <span id="stanceSummary" class="stance-summary">当前世界置信度分布：测算中…</span>
+          <strong id="stanceVal" class="stance-val">全景 · 均值 0%</strong>
+        </div>
+        <button id="stanceFocusBtn" class="stance-focus-btn" type="button" aria-pressed="false">聚焦当前置信度</button>
+      </div>
+      <div class="stance-slider-wrap">
+        <div id="stanceDist" class="stance-dist" aria-label="当前世界卡片置信度分布"></div>
+        <input id="stance" type="range" min="-100" max="100" step="1" value="0" aria-label="拖动置信度滑块聚焦对应星球卡片">
+      </div>
+      <div class="stance-ticks" aria-hidden="true">
+        <span>-100% 反对</span>
+        <span>0% 权衡</span>
+        <span>+100% 支持</span>
+      </div>
+    </section>
+
+    <!-- Collapsible BettaFish-style Multi-Agent Trace (Bottom-Right, Zero Overlap) -->
+    <aside id="traceBox" class="trace-box" hidden>
+      <button id="traceToggle" type="button" aria-expanded="false">
+        <span class="trace-dot" aria-hidden="true"></span>
+        <span id="traceHeadline">Multi-Agent 实时协作中…</span>
+        <span class="trace-chevron" aria-hidden="true">▾</span>
+      </button>
+      <ol id="traceList" class="trace-list" hidden></ol>
+    </aside>
+
+    <!-- Status Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Clean Card Detail Drawer (with retained Counterfactual Simulation) -->
+    <section id="detail" hidden aria-label="视角详情">
+      <div class="detail-top">
+        <button id="back" class="ghost-btn" type="button">← 返回星球</button>
+        <span id="context" class="detail-world"></span>
+      </div>
+      <h1></h1>
+      <div id="metaStrip" class="meta-strip"></div>
+      <p id="story" class="detail-story"></p>
+      <blockquote></blockquote>
+      <a id="source" class="source-link" target="_blank" rel="noopener noreferrer"></a>
+      <details id="citation">
+        <summary>在知乎检索原文中定位这段原话</summary>
+        <p></p>
+      </details>
+
+      <form id="simulate">
+        <label for="condition">如果换一个条件……（条件推演）</label>
+        <div class="sim-row">
+          <input id="condition" maxlength="240" placeholder="输入你想改变的现实前提" required>
+          <button type="submit">推演 →</button>
+        </div>
+      </form>
+      <div id="prompts" class="prompt-pills"></div>
+      <p id="out" class="sim-out" role="status"></p>
+
+      <div class="detail-footer">
+        <button id="endorseCard" class="endorse-btn full" type="button">
+          <span aria-hidden="true">✓</span> 认同这条观点 · 沉淀到我的信息世界图谱
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="dot" aria-hidden="true"></span>
+    <span id="foot">输入问题，体验不同视角下的知乎信息茧房</span>
+    <span class="right">Herdthink · Multi-Agent 平行信息世界</span>
+  </footer>
+
+  <script type="module" src="./app.js?v=v2-4"></script>
+</body>
+</html>

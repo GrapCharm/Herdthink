@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040814">
+  <meta name="description" content="Herdthink 我的信息世界 · 交互式个人认知知识图谱与自然语言偏好重塑引擎">
+  <title>我的信息世界 · Herdthink</title>
+  <link rel="icon" type="image/png" href="./logo.png?v=brand-1">
+  <link rel="stylesheet" href="./world.css?v=v2-3">
+  <link rel="stylesheet" href="./world-observatory.css?v=drifting-sky">
+</head>
+<body>
+  <header class="world-header">
+    <div class="header-left">
+      <a href="./" class="back-pill"><img class="back-logo" src="./logo.png?v=brand-1" alt="Herdthink 人云亦云" width="24" height="24"><span>← 返回主页探索</span></a>
+    </div>
+
+    <div class="persona-badge" id="personaBadge" aria-live="polite">
+      <div class="persona-top">
+        <span class="persona-dot" aria-hidden="true"></span>
+        <strong id="personaTitle">载入画像…</strong>
+        <span class="version-tag" id="personaVersion">V1</span>
+        <span class="graph-counts" id="graphCounts">0 节点 · 0 连边</span>
+      </div>
+      <p class="persona-summary" id="personaSummary">正在连接你的 SQLite 知识图谱…</p>
+    </div>
+
+    <div class="header-actions">
+      <button id="openOauthBtn" class="action-btn oauth-btn" type="button">
+        <span class="oauth-dot" id="oauthDot" aria-hidden="true"></span>
+        <span>知乎收藏导入</span>
+      </button>
+
+      <div class="reset-wrap">
+        <button id="resetToggleBtn" class="action-btn" type="button" aria-expanded="false" aria-haspopup="menu" aria-controls="resetMenu">
+          重置画像
+        </button>
+        <div id="resetMenu" class="reset-menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-reset-mode="default">
+            <span aria-hidden="true">↺</span>
+            <span>恢复默认示例画像</span>
+          </button>
+          <button type="button" role="menuitem" data-reset-mode="empty">
+            <span aria-hidden="true">∅</span>
+            <span>清空为空白图谱</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="motionToggleBtn" class="action-btn" type="button">暂停动效</button>
+    </div>
+  </header>
+
+  <main class="graph-stage" id="graphStage">
+    <div class="sky-backdrop" aria-hidden="true"></div>
+    <div class="sky-effects" aria-hidden="true">
+      <span class="sky-nebula"></span>
+      <span class="sky-meteor sky-meteor-upper"></span>
+      <span class="sky-meteor sky-meteor-lower"></span>
+    </div>
+    <canvas id="graphCanvas" aria-label="我的信息世界交互式力导向知识图谱画布，可拖拽节点、平移画布、滚轮缩放或点击节点查看详情"></canvas>
+
+    <!-- Top-Left Compact Legend Pill & Subtle View Controls -->
+    <div class="canvas-hud-left">
+      <aside class="legend-pill" aria-label="知识图谱图例" title="节点尺寸按各类天体的代表直径对数缩放">
+        <span class="legend-item">
+          <img class="legend-planet legend-star" src="./observatory/star-amber.webp" alt="">
+          <span>核心价值观 <small>恒星</small></span>
+        </span>
+        <span class="legend-sep" aria-hidden="true">·</span>
+        <span class="legend-item">
+          <img class="legend-planet legend-ringed" src="./observatory/planet-rings.webp" alt="">
+          <span>认同观点 <small>带环行星</small></span>
+        </span>
+        <span class="legend-sep" aria-hidden="true">·</span>
+        <span class="legend-item">
+          <img class="legend-planet legend-hole" src="./observatory/black-hole.webp" alt="">
+          <span>关注议题 <small>黑洞</small></span>
+        </span>
+        <span class="legend-sep" aria-hidden="true">·</span>
+        <span class="legend-item">
+          <span class="lg-glyph lg-refuted" aria-hidden="true">✕</span> 已推翻
+        </span>
+      </aside>
+
+      <div class="canvas-tools" role="group" aria-label="画布视图缩放控制">
+        <button id="zoomInBtn" class="tool-btn" type="button" title="放大画布" aria-label="放大画布">+</button>
+        <button id="zoomOutBtn" class="tool-btn" type="button" title="缩小画布" aria-label="缩小画布">−</button>
+        <button id="fitViewBtn" class="tool-btn" type="button" title="重置视图居中" aria-label="重置视图居中">⌖</button>
+      </div>
+    </div>
+
+    <!-- Empty Graph Placeholder -->
+    <div id="emptyState" class="empty-state" hidden>
+      <p class="empty-icon" aria-hidden="true">✦</p>
+      <h2>当前信息世界图谱为空</h2>
+      <p>在下方自然语言指令舱输入你的价值观偏好，或点击右上角「知乎收藏导入」，即可实时生成你的专属认知知识图谱。</p>
+    </div>
+
+    <!-- Click-to-Inspect Minimal Right Floating Panel -->
+    <aside id="nodeInspector" class="node-inspector scroller" hidden aria-label="节点详情检查器">
+      <div class="insp-header">
+        <div class="insp-badges">
+          <span id="inspKind" class="insp-badge"></span>
+          <span id="inspStatus" class="insp-badge"></span>
+        </div>
+        <button id="inspClose" class="mini-close-btn" type="button" aria-label="关闭节点详情">✕</button>
+      </div>
+
+      <h2 id="inspLabel" class="insp-title"></h2>
+      <figure class="inspector-planet"><img id="inspPlanet" alt=""></figure>
+      <p id="inspBodyReference" class="insp-body-reference"></p>
+
+      <div id="inspQuoteBlock" class="insp-quote-block" hidden>
+        <blockquote id="inspQuote"></blockquote>
+        <div class="insp-meta">
+          <span id="inspAuthor" class="insp-author"></span>
+          <a id="inspUrl" class="insp-link" target="_blank" rel="noopener noreferrer" hidden>知乎原链接 ↗</a>
+        </div>
+      </div>
+
+      <p id="inspEmptyQuote" class="insp-muted" hidden>该节点为抽象认知议题或偏好锚点，暂无外部原话引文。</p>
+
+      <section class="insp-section">
+        <h3 class="insp-section-title">关联脉络</h3>
+        <ul id="inspEdges" class="insp-edges"></ul>
+      </section>
+
+      <section class="insp-section">
+        <div class="weight-head">
+          <label for="inspWeight" class="insp-section-title">认知权重</label>
+          <output id="inspWeightVal" for="inspWeight" class="weight-val">+0.80</output>
+        </div>
+        <input id="inspWeight" class="weight-slider" type="range" min="-1" max="1" step="0.05" value="0.8">
+        <div class="weight-scale" aria-hidden="true">
+          <span>-1.0 推翻</span>
+          <span>0</span>
+          <span>+1.0 认同</span>
+        </div>
+        <p class="insp-hint">权重调至 0 以下时，节点将自动标记为「✕ 已推翻」。</p>
+      </section>
+
+      <div class="insp-footer">
+        <button id="inspDeleteBtn" class="danger-btn" type="button">
+          <span aria-hidden="true">✕</span> 删除该节点
+        </button>
+      </div>
+    </aside>
+
+    <!-- Bottom Floating Natural Language Command Cabin -->
+    <section id="nlCabin" class="nl-cabin" aria-label="自然语言重塑指令舱">
+      <!-- Crisp Floating Result Banner (shown after mutation / import) -->
+      <div id="resultBanner" class="result-banner scroller" hidden role="region" aria-label="图谱演化结果与刷新推荐">
+        <div class="result-top">
+          <div class="result-summary">
+            <span class="result-star" aria-hidden="true">✦</span>
+            <span id="resultSummaryText"></span>
+          </div>
+          <div class="result-controls">
+            <button id="traceToggleBtn" class="trace-toggle-btn" type="button" aria-expanded="false" aria-controls="traceList" hidden>
+              Agent 轨迹 ▾
+            </button>
+            <a href="./" class="primary-cta compact-cta" id="backHomeCta">带着新视角回主页刷新探索 ↗</a>
+            <button id="resultCloseBtn" class="mini-close-btn" type="button" aria-label="收起演化结果">✕</button>
+          </div>
+        </div>
+
+        <ol id="traceList" class="trace-list scroller" hidden></ol>
+
+        <div class="result-recs-wrap">
+          <span class="result-recs-label">主页个性化推荐已实时刷新（点击直达探索）：</span>
+          <div id="resultRecs" class="result-recs"></div>
+        </div>
+      </div>
+
+      <!-- 3 One-Click Demo Instruction Pills -->
+      <div id="demoPills" class="demo-pills" role="group" aria-label="快捷体验指令">
+        <button type="button" class="demo-pill" data-instruction="我认为天赋和环境才最重要，认为努力重要的人都是优绩主义">
+          <span aria-hidden="true">✦</span> 我认为天赋和环境才最重要，认为努力重要的人都是优绩主义
+        </button>
+        <button type="button" class="demo-pill" data-instruction="我更看重生活幸福感与工作生活平衡，不想再参与内卷竞争">
+          <span aria-hidden="true">✦</span> 我更看重生活幸福感与工作生活平衡，不想再参与内卷竞争
+        </button>
+        <button type="button" class="demo-pill" data-instruction="我坚信 AI 正在重塑所有行业，想全力押注硬核技术创业">
+          <span aria-hidden="true">✦</span> 我坚信 AI 正在重塑所有行业，想全力押注硬核技术创业
+        </button>
+      </div>
+
+      <!-- Glowing Pill Command Input -->
+      <form id="nlForm" class="nl-form">
+        <input
+          id="nlInput"
+          type="text"
+          maxlength="300"
+          autocomplete="off"
+          required
+          aria-label="输入自然语言偏好指令"
+          placeholder="用自然语言重塑你的知识图谱，例如：我认为天赋和环境才最重要，认为努力重要的人都是优绩主义…"
+        >
+        <button id="nlSubmit" type="submit">重塑图谱 ✦</button>
+      </form>
+
+      <p id="cabinStatus" class="cabin-status" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <!-- Status Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <!-- Retained Zhihu OAuth Import Modal (Modern Top-Layer Animated Dialog) -->
+  <dialog id="oauthModal" class="oauth-modal" aria-labelledby="oauthTitle">
+    <div class="oauth-shell">
+      <div class="oauth-head">
+        <h2 id="oauthTitle"><span aria-hidden="true">✦</span> 知乎收藏导入 · 融入知识图谱</h2>
+        <button id="oauthCloseBtn" class="mini-close-btn" type="button" aria-label="关闭知乎导入弹窗">✕</button>
+      </div>
+
+      <p class="oauth-lead">
+        授权读取你的知乎公开收藏、收藏夹、关注创作者或公开创作；勾选条目后，由 GraphMemoryAgent 提取为真实可溯源的知识图谱节点并刷新推荐。
+      </p>
+
+      <p id="zhihuStatus" class="oauth-status" role="status">正在检测知乎 OAuth 服务状态…</p>
+
+      <div class="oauth-connect-row">
+        <a id="zhihuConnect" class="primary-cta" href="./api/zhihu/start" hidden>授权连接知乎账号 ↗</a>
+      </div>
+
+      <fieldset id="zhihuControls" class="oauth-controls" hidden>
+        <legend class="sr-only">授权数据预览与勾选</legend>
+        <div class="oauth-bar">
+          <select id="zhihuCategory" class="oauth-select" aria-label="导入类别">
+            <option value="collection">近期公开收藏</option>
+            <option value="folder">公开收藏夹</option>
+            <option value="following">关注的创作者</option>
+            <option value="creation">本人公开创作</option>
+          </select>
+          <button id="zhihuLoad" class="action-btn" type="button">读取列表</button>
+          <button id="zhihuDisconnect" class="action-btn subtle-danger" type="button">断开连接</button>
+        </div>
+
+        <div id="zhihuPreview" class="oauth-preview scroller" aria-live="polite"></div>
+
+        <div class="oauth-bar oauth-bar-footer">
+          <div class="oauth-pager">
+            <button id="zhihuBack" class="action-btn" type="button" hidden>← 返回收藏夹</button>
+            <button id="zhihuMore" class="action-btn" type="button" hidden>加载下一页</button>
+          </div>
+          <button id="zhihuImportBtn" class="primary-cta" type="button" disabled>导入到知识图谱（0）</button>
+        </div>
+      </fieldset>
+    </div>
+  </dialog>
+
+  <script type="module" src="./world.js?v=v2-5"></script>
+</body>
+</html>

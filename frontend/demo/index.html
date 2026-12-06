@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050a14">
+  <meta name="description" content="人云亦云（Herdthink）1080p 有声实操演示：单边信息茧房可视化、平行视角切换、知乎逐字溯源与天文台个人认知图谱。">
+  <title>1080p 有声实操演示 · 人云亦云 Herdthink</title>
+  <link rel="icon" type="image/png" href="/demo/icon.png?v=brand-1">
+  <style>
+    :root {
+      --bg: #050a14;
+      --panel: rgba(12, 21, 39, 0.82);
+      --panel-strong: rgba(15, 26, 48, 0.94);
+      --border: rgba(125, 211, 252, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: #bae6fd;
+      --mint: #5eead4;
+      --coral: #ff9282;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 900px 520px at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
+        radial-gradient(ellipse 700px 460px at 85% 90%, rgba(99, 102, 241, 0.12), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 10, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.01em;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 22%;
+      background: #ffffff;
+      border: 1px solid rgba(186, 230, 253, 0.5);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+      object-fit: cover;
+    }
+    .brand .sub {
+      font-weight: 400;
+      font-size: 13px;
+      color: var(--muted);
+      padding-left: 10px;
+      border-left: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: rgba(15, 27, 48, 0.72);
+      color: var(--text);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(30, 52, 86, 0.85);
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #7dd3fc);
+      color: #04101f;
+      border-color: transparent;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.32);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #56ccff, #bae6fd);
+      color: #04101f;
+    }
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--accent-soft);
+    }
+    .badge.mint {
+      background: rgba(94, 234, 212, 0.1);
+      border-color: rgba(94, 234, 212, 0.3);
+      color: var(--mint);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 720px;
+    }
+    .player-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.03) inset;
+    }
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #02050b;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #02050b;
+    }
+    .player-bar {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(8, 15, 29, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .player-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .speed-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .speed-btn.active, .speed-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-soft);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .chapters {
+      padding: 16px 20px 20px;
+      border-top: 1px solid rgba(125, 211, 252, 0.1);
+    }
+    .chapters-head {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .chapter-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(125, 211, 252, 0.14);
+      background: rgba(15, 27, 49, 0.55);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .chapter-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(24, 43, 74, 0.8);
+    }
+    .chapter-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
+    }
+    .ch-time {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-soft);
+      flex-shrink: 0;
+    }
+    .ch-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .highlights {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .hi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .hi-card h3 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      color: var(--accent-soft);
+    }
+    .hi-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 38px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(125, 211, 252, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer a:hover { color: var(--accent-soft); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/explore/">
+        <img src="/demo/icon.png?v=brand-1" alt="Herdthink Logo">
+        <span>人云亦云 Herdthink</span>
+        <span class="sub">1080p 有声实操演示</span>
+      </a>
+      <nav class="nav-actions" aria-label="快捷入口">
+        <a class="btn btn-primary" href="/explore/">立即在线体验 ↗</a>
+        <a class="btn" href="/explore/world.html">我的信息世界</a>
+        <a class="btn" href="https://github.com/GrapCharm/Herdthink" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="badge-row">
+          <span class="badge">● 1920×1080 H.264 · 73 秒</span>
+          <span class="badge mint">● 中文配音 + 同步字幕 · 全流程实录</span>
+        </div>
+        <h1>同一个问题，在不同人的信息茧房里世界完全不同</h1>
+        <p class="lead">
+          基于知乎真实多元问答与四智能体协作：先直击单一信息茧房的「一边倒」视图，再一键切换平行世界揭示被遮蔽的反面实录，并体验天文台版「我的信息世界」自然语言实时重塑。
+        </p>
+      </div>
+    </section>
+
+    <section class="player-card" aria-label="演示视频播放器">
+      <div class="video-wrap">
+        <video id="demoPlayer" controls playsinline preload="metadata" poster="/demo/demo-poster.jpg?v=brand-1">
+          <source src="/demo/demo.mp4?v=brand-1" type="video/mp4">
+          您的浏览器暂不支持 HTML5 视频播放，请 <a href="/demo/demo.mp4" download="Herdthink_Demo_1080p.mp4">点击下载 MP4</a>。
+        </video>
+      </div>
+
+      <div class="player-bar">
+        <div class="player-meta">
+          <span>分辨率：1080p (30fps)</span>
+          <span>体积：8.1 MB</span>
+          <span>支持 HTTP Range 拖拽秒播</span>
+        </div>
+        <div class="speed-group" aria-label="播放倍速与下载">
+          <button type="button" class="speed-btn active" data-rate="1">1.0x</button>
+          <button type="button" class="speed-btn" data-rate="1.25">1.25x</button>
+          <button type="button" class="speed-btn" data-rate="1.5">1.5x</button>
+          <a class="btn" style="padding:5px 12px;font-size:12.5px;" href="/demo/demo.mp4" download="Herdthink_Demo_1080p.mp4">下载视频 ↓</a>
+        </div>
+      </div>
+
+      <div class="chapters">
+        <div class="chapters-head">
+          <span>章节直达（点击即可跳转对应实操画面）</span>
+          <span id="nowPlaying">准备播放</span>
+        </div>
+        <div class="chapter-grid" id="chapterGrid">
+          <button type="button" class="chapter-btn" data-time="0.00"><span class="ch-time">00:00</span><span class="ch-name">01 · 开篇 · 看见信息茧房</span></button>
+          <button type="button" class="chapter-btn" data-time="7.12"><span class="ch-time">00:07</span><span class="ch-name">02 · 多智能体构建平行世界</span></button>
+          <button type="button" class="chapter-btn" data-time="15.08"><span class="ch-time">00:15</span><span class="ch-name">03 · 单一茧房 · 纯正向一边倒</span></button>
+          <button type="button" class="chapter-btn" data-time="24.26"><span class="ch-time">00:24</span><span class="ch-name">04 · 切换平行世界 · 反面实录浮现</span></button>
+          <button type="button" class="chapter-btn" data-time="34.69"><span class="ch-time">00:35</span><span class="ch-name">05 · 逐字溯源 · 反事实推演</span></button>
+          <button type="button" class="chapter-btn" data-time="43.68"><span class="ch-time">00:44</span><span class="ch-name">06 · 全新天文台 · 我的信息世界</span></button>
+          <button type="button" class="chapter-btn" data-time="53.34"><span class="ch-time">00:53</span><span class="ch-name">07 · 自然语言实时重塑图谱</span></button>
+          <button type="button" class="chapter-btn" data-time="62.67"><span class="ch-time">01:03</span><span class="ch-name">08 · 推荐焕新 · 结语</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="highlights" aria-label="演示核心亮点">
+      <article class="hi-card">
+        <h3>1. 单边信息茧房一目了然</h3>
+        <p>进入单一用户画像的「我的视角」，检索与呈现被过滤为纯同温层正向案例，底部立场分布条完全偏向一侧，直观看清信息茧房如何形成。</p>
+      </article>
+      <article class="hi-card">
+        <h3>2. 一键切换平行世界破茧</h3>
+        <p>切换至对比平行世界后，原先被过滤的反面案例与避坑实录立刻浮现，配合 3D 观点星球与立场置信度滑块，轻松透视阵营结构。</p>
+      </article>
+      <article class="hi-card">
+        <h3>3. 知乎逐字溯源与条件推演</h3>
+        <p>每张观点卡均绑定知乎原文逐字定位与原链回跳，绝不虚构引文；输入现实约束即可进行反事实条件推演，认同观点一键入库。</p>
+      </article>
+      <article class="hi-card">
+        <h3>4. 天文台版「我的信息世界」</h3>
+        <p>价值观化作恒星、观点化作带环行星、议题化作黑洞；一句自然语言指令即可实时标红推翻旧观念、落库新节点并刷新主页推荐。</p>
+      </article>
+    </section>
+
+    <footer>
+      <span>人云亦云（Herdthink）· AI × 知识与探索</span>
+      <span>
+        <a href="/explore/">在线体验</a> ·
+        <a href="/explore/world.html">我的信息世界</a> ·
+        <a href="https://github.com/GrapCharm/Herdthink" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    const video = document.getElementById("demoPlayer");
+    const chapterBtns = [...document.querySelectorAll(".chapter-btn")];
+    const speedBtns = [...document.querySelectorAll(".speed-btn")];
+    const nowPlaying = document.getElementById("nowPlaying");
+
+    chapterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const t = parseFloat(btn.dataset.time || "0");
+        video.currentTime = t;
+        video.play().catch(() => {});
+      });
+    });
+
+    speedBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const r = parseFloat(btn.dataset.rate || "1");
+        video.playbackRate = r;
+        speedBtns.forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    function syncActiveChapter() {
+      const cur = video.currentTime || 0;
+      let activeIdx = 0;
+      for (let i = 0; i < chapterBtns.length; i++) {
+        if (cur >= parseFloat(chapterBtns[i].dataset.time || "0") - 0.15) {
+          activeIdx = i;
+        }
+      }
+      chapterBtns.forEach((b, i) => b.classList.toggle("active", i === activeIdx));
+      if (chapterBtns[activeIdx]) {
+        const name = chapterBtns[activeIdx].querySelector(".ch-name")?.textContent || "";
+        nowPlaying.textContent = video.paused && cur === 0 ? "准备播放" : `当前章节：${name}`;
+      }
+    }
+
+    video.addEventListener("timeupdate", syncActiveChapter);
+    video.addEventListener("seeked", syncActiveChapter);
+    syncActiveChapter();
+  </script>
+</body>
+</html>

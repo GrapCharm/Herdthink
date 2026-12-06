@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.zhihu.env
+.cache/
+.ruff_cache/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+.venv/
+
+# Large rendered demo video (served live on server; omitted from git history)
+frontend/demo/*.mp4
